@@ -1,0 +1,31 @@
+ingredient,drug_class,other_uses
+lisinopril,ACE inhibitor,False
+enalapril,ACE inhibitor,False
+ramipril,ACE inhibitor,False
+benazepril,ACE inhibitor,False
+captopril,ACE inhibitor,False
+quinapril,ACE inhibitor,False
+losartan,ARB,False
+valsartan,ARB,False
+irbesartan,ARB,False
+olmesartan,ARB,False
+telmisartan,ARB,False
+candesartan,ARB,False
+amlodipine,Calcium channel blocker,False
+nifedipine,Calcium channel blocker,False
+diltiazem,Calcium channel blocker,True
+verapamil,Calcium channel blocker,True
+felodipine,Calcium channel blocker,False
+hydrochlorothiazide,Thiazide diuretic,False
+chlorthalidone,Thiazide diuretic,False
+indapamide,Thiazide diuretic,False
+metoprolol,Beta blocker,True
+atenolol,Beta blocker,True
+carvedilol,Beta blocker,True
+propranolol,Beta blocker,True
+bisoprolol,Beta blocker,True
+nebivolol,Beta blocker,False
+spironolactone,Other,True
+clonidine,Other,True
+hydralazine,Other,False
+furosemide,Other,True

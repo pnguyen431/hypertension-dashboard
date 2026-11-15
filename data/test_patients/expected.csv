@@ -1,0 +1,11 @@
+patient_id,should_flag,why
+tp-01,yes,On lisinopril and high readings so should rank first
+tp-02,yes,On lisinopril with no diagnosis
+tp-03,yes,Only on metoprolol which has other uses (weak evidence)
+tp-04,yes,Stage 2 readings and no diagnosis
+tp-05,yes,Stage 1 readings and no diagnosis (lowest priority)
+tp-06,no,High readings but already diagnosed (SNOMED)
+tp-07,no,Diagnosed with an ICD-10 code instead of SNOMED
+tp-08,no,Only one high reading
+tp-09,no,Normal readings
+tp-10,no,No blood pressure readings

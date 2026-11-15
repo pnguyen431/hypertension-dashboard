@@ -1,0 +1,11 @@
+ID,BIRTHDATE,DEATHDATE,FIRST,LAST,GENDER
+tp-01,1968-03-19,,MedAndHigh,Test,M
+tp-02,1970-11-05,,MedOnly,Test,F
+tp-03,1958-12-02,,BetaBlocker,Test,F
+tp-04,1975-02-11,,Stage2,Test,M
+tp-05,1985-09-23,,Stage1,Test,M
+tp-06,1962-08-30,,Diagnosed,Test,M
+tp-07,1966-04-14,,ICD10,Test,M
+tp-08,1990-07-07,,OneHigh,Test,F
+tp-09,1980-05-01,,Normal,Test,F
+tp-10,1995-01-30,,NoReadings,Test,F

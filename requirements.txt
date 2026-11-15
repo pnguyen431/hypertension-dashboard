@@ -1,0 +1,4 @@
+# Week 1: Set up GitHub repository & Python project environment (Oct 26 - Oct 27)
+streamlit==1.66.1
+pandas==3.0.5
+pytest==9.1.1
