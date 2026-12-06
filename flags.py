@@ -5,13 +5,17 @@ import pandas as pd
 
 # --------------------------------------------------
 # Flagging thresholds
+#    These are the defaults, changeble via settings sidebar
 # --------------------------------------------------
 
 # How many high days it takes to flag someone
 min_high_days = 2
 
+# Lowest stage that counts as a high day
+default_threshold = "Stage 1"
+
 # Only readings from the last 2 years before a patient's latest reading count
-prev_2_years = 730
+default_years = 2
 
 
 # --------------------------------------------------
@@ -41,8 +45,17 @@ def daily_readings(bpreadings):
 # Per-patient reading summary
 # --------------------------------------------------
 
-def summarize_readings(bpreadings):
+def summarize_readings(bpreadings, threshold=default_threshold, mindays=min_high_days, years=default_years):
     daily = daily_readings(bpreadings)
+
+    # 2 years = 730 days, same as before
+    lookback = years * 365
+
+    # Which stages count as a high day
+    if threshold == "Stage 2":
+        highlist = ["Stage 2", "Severe"]
+    else:
+        highlist = ["Stage 1", "Stage 2", "Severe"]
 
     summaryrows = []
 
@@ -50,8 +63,8 @@ def summarize_readings(bpreadings):
     for pid, pdays in daily.groupby("patient_id"):
         pdays = pdays.sort_values("date")
 
-        # Only keeps the last 2 years before the patient's most recent reading
-        cutoff = pdays["date"].max() - timedelta(days=prev_2_years)
+        # Only keeps the look-back years before the patient's most recent reading
+        cutoff = pdays["date"].max() - timedelta(days=lookback)
         pdays = pdays[pdays["date"] >= cutoff]
         stages = list(pdays["stage"])
 
@@ -59,7 +72,8 @@ def summarize_readings(bpreadings):
         lastday = pdays.iloc[-1]
 
         # Counts the days at each level
-        highdays = len([s for s in stages if s in ["Stage 1", "Stage 2", "Severe"]])
+        # high days depends on the threshold setting
+        highdays = len([s for s in stages if s in highlist])
         stage2days = len([s for s in stages if s in ["Stage 2", "Severe"]])
         severedays = stages.count("Severe")
 
@@ -69,7 +83,7 @@ def summarize_readings(bpreadings):
             "stage2_days": stage2days,
             "severe_days": severedays,
             # Enough high days, or even 1 severe day since that needs a follow up right away
-            "high_bp": highdays >= min_high_days or severedays >= 1,
+            "high_bp": highdays >= mindays or severedays >= 1,
             "last_reading_date": lastday["date"],
             "last_systolic": lastday["systolic"],
             "last_diastolic": lastday["diastolic"],
@@ -78,7 +92,7 @@ def summarize_readings(bpreadings):
 
 
 # --------------------------------------------------
-# Blood pressure medication check (Week 3, Nov 8 - Nov 10)
+# Blood pressure medication check (Week 3)
 # --------------------------------------------------
 
 def summarize_meds(medications):
@@ -110,18 +124,18 @@ def summarize_meds(medications):
 #    Age: 45+: +5 pts, 65+: +10 pts
 # --------------------------------------------------
 
-def get_score(row):
+def get_score(row, mindays=min_high_days):
     score = 0
 
-    if row["stage2_days"] >= min_high_days:
+    if row["stage2_days"] >= mindays:
         score += 40
-    elif row["high_days"] >= min_high_days:
+    elif row["high_days"] >= mindays:
         score += 20
 
     if row["severe_days"] >= 1:
         score += 60
 
-    extradays = row["high_days"] - min_high_days
+    extradays = row["high_days"] - mindays
     if extradays > 0:
         score += min(extradays * 5, 15)
 
@@ -150,14 +164,14 @@ def get_tier(score):
 # Flag reasons and worklist
 # --------------------------------------------------
 
-def get_reasons(row):
+def get_reasons(row, mindays=min_high_days, threshold=default_threshold):
     reasons = []
     if row["severe_days"] >= 1:
         reasons.append(f"{row['severe_days']} severe reading day(s) (180/120 or higher)")
-    if row["stage2_days"] >= min_high_days:
+    if row["stage2_days"] >= mindays:
         reasons.append(f"{row['stage2_days']} days at Stage 2 or higher")
-    elif row["high_days"] >= min_high_days:
-        reasons.append(f"{row['high_days']} days at Stage 1 or higher")
+    elif row["high_days"] >= mindays:
+        reasons.append(f"{row['high_days']} days at {threshold} or higher")
     if row["on_bp_med"]:
         if row["strong_bp_med"]:
             reasons.append(f"On BP medication: {row['bp_meds']}")
@@ -166,9 +180,10 @@ def get_reasons(row):
     return "; ".join(reasons)
 
 
-def build_worklist(tables):
+# settings are optional, leaving them out gives the same results as before
+def build_worklist(tables, threshold=default_threshold, mindays=min_high_days, years=default_years):
     worklist = tables["patients"].copy()
-    worklist = worklist.merge(summarize_readings(tables["bp_readings"]), on="patient_id", how="left")
+    worklist = worklist.merge(summarize_readings(tables["bp_readings"], threshold, mindays, years), on="patient_id", how="left")
     worklist = worklist.merge(summarize_meds(tables["medications"]), on="patient_id", how="left")
 
     for col in ["high_days", "stage2_days", "severe_days"]:
@@ -186,9 +201,9 @@ def build_worklist(tables):
     scores, tiers, reasons = [], [], []
     for i, row in worklist.iterrows():
         if row["flagged"]:
-            scores.append(get_score(row))
-            tiers.append(get_tier(get_score(row)))
-            reasons.append(get_reasons(row))
+            scores.append(get_score(row, mindays))
+            tiers.append(get_tier(get_score(row, mindays)))
+            reasons.append(get_reasons(row, mindays, threshold))
         else:
             scores.append(0)
             tiers.append(None)
